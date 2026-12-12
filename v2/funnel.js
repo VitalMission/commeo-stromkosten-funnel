@@ -115,6 +115,7 @@ function openQuiz() {
   quiz.hidden = false;
   document.body.classList.add('noscroll');
   track('quiz_start', {calc_cost: calc.cost, calc_peaks: calc.peaks, calc_pv: calc.pv});
+  window.commeoPH?.('Quiz_Start', {calc_cost: calc.cost, calc_peaks: calc.peaks, calc_pv: calc.pv});
   renderStep();
 }
 function closeQuiz() {
@@ -223,15 +224,21 @@ function renderStep() {
     }
     setAnswer(s, a);
     track('quiz_step', {step: cur + 1, question: s.key || 'betrieb', answer: a});
+    window.commeoPH?.('Quiz_Step', {step: cur + 1, question: s.key || 'betrieb', answer: a});
     if (s.reject?.[a]) return reject(s.reject[a]);
     btn.classList.add('on');
     setTimeout(next, 180); // Auto-Weiter: ein Klick pro Frage
   }));
-  $('#qMulti')?.addEventListener('click', () => { track('quiz_step', {step: cur + 1, question: s.key, answer: getAnswer(s).join(' | ')}); next(); });
+  $('#qMulti')?.addEventListener('click', () => {
+    track('quiz_step', {step: cur + 1, question: s.key, answer: getAnswer(s).join(' | ')});
+    window.commeoPH?.('Quiz_Step', {step: cur + 1, question: s.key, answer: getAnswer(s).join(' | ')});
+    next();
+  });
   $('.q-answer', body).focus();
 }
 
 function reject(reason) {
+  window.commeoPH?.('Quiz_Rejected', {reason});
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({event: 'lead_disqualified', funnel: 'commeo_stromkosten', funnel_version: 'v2', reason, ...campaign});
   bar.style.width = '100%';

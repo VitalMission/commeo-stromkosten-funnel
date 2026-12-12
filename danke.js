@@ -34,6 +34,8 @@ function fireLead(){
       lead_score:leadData.score
     });
   }
+  // PostHog (consent.js holds it until posthog.js is ready): tier and score only, no contact data.
+  window.commeoPH?.('Funnel_Lead',{lead_tier:leadData.tier,lead_score:leadData.score,funnel_version:leadData.campaign?.funnel_version || 'v1'});
   sessionStorage.setItem('commeo_lead_fired','1');
   sessionStorage.removeItem('commeo_lead_pending');
 }

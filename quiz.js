@@ -52,7 +52,13 @@ const back = document.querySelector('#back');
 const label = document.querySelector('#stepLabel');
 progress.style.setProperty('--steps',steps.length);
 
+// PostHog (posthog.js, after consent only): one Quiz_Start, then one Quiz_Step per step left forward.
+let quizStarted = false;
+const ph = (name,props) => window.commeoPH?.(name,props);
+function startQuiz(){ if(!quizStarted){ quizStarted = true; ph('Quiz_Start'); } }
+
 function showRejection(reason){
+  ph('Quiz_Rejected',{reason});
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({event:'lead_disqualified',funnel:'commeo_stromkosten',reason,...data.campaign});
   progress.innerHTML = '';
@@ -99,6 +105,7 @@ function validateForm(){
 }
 
 function selectGroup(group,value){
+  startQuiz();
   if(group.multiple){
     const selected = data[current]?.[group.key] || [];
     const isUnsure = value==='Noch nicht eindeutig';
@@ -202,6 +209,7 @@ function render(){
     button.className = 'answer'+(data[current]===answer?' selected':'');
     button.textContent = answer;
     button.onclick = () => {
+      startQuiz();
       data[current] = answer;
       if(current===0 && answer==='Privathaushalt') showRejection('privathaushalt');
       else render();
@@ -219,6 +227,7 @@ function salesforcePairs(){
 
 next.onclick = async () => {
   if(current < steps.length-1){
+    ph('Quiz_Step',{step:current+1,step_name:steps[current].short});
     current++;
     render();
     return;
